@@ -10,6 +10,29 @@ const COVER_H = 225;
 const MAX_COVER_BYTES = 400_000;
 const FAVICON_URL = "https://i.ibb.co/B5g000HF/apple-touch-icon.png";
 
+const ABSURD_FOOTERS = [
+  "keep calm and horny",
+  "one more chapter won't hurt",
+  "touched by the plot",
+  "brainrot certified",
+  "this is fine. everything is fine.",
+  "horny on main",
+  "just one more... said 3 hours ago",
+  "plot? what plot?",
+  "i can quit anytime i want",
+  "reading for the plot (lying)",
+  "my browser history is a crime scene",
+  "certified gooner material",
+  "down bad and thriving",
+  "this manga ruined my sleep schedule",
+  "i came for the story, stayed for the thighs",
+  "horny but make it literary",
+  "chapter 69 hit different",
+  "my soul left, my dick stayed",
+  "currently experiencing plot-induced arousal",
+  "read at your own risk (and arousal)",
+];
+
 function arrayBufferToBase64(buffer: ArrayBuffer): string {
   const bytes = new Uint8Array(buffer);
   const chunk = 0x8000;
@@ -80,6 +103,11 @@ async function toOgCoverSrc(
   return coverUrl;
 }
 
+function getRandomFooter(): string {
+  const index = Math.floor(Math.random() * ABSURD_FOOTERS.length);
+  return ABSURD_FOOTERS[index];
+}
+
 function buildOgJsx({
   title,
   description,
@@ -92,11 +120,14 @@ function buildOgJsx({
   coverUrl?: string | null;
 }) {
   const safeTitle = (title || "Mikoroku").slice(0, 64);
-  const safeDesc = (description || "Baca manga di Mikoroku.").slice(0, 100);
+  // Biarkan lebih panjang supaya bisa 4-5 baris
+  const safeDesc = (description || "Baca manga di Mikoroku.").slice(0, 220);
   const hasCover =
     typeof coverUrl === "string" &&
     (coverUrl.startsWith("http") || coverUrl.startsWith("data:image/")) &&
     !isPlaceholderCover(coverUrl);
+
+  const footerText = getRandomFooter();
 
   return (
     <div
@@ -111,7 +142,7 @@ function buildOgJsx({
         background: "linear-gradient(135deg, #0f1115 0%, #17141a 55%, #241018 100%)",
       }}
     >
-      {/* background cover (lebih terang) */}
+      {/* background cover */}
       {hasCover ? (
         <img
           src={coverUrl!}
@@ -125,12 +156,12 @@ function buildOgJsx({
             width: "100%",
             height: "100%",
             objectFit: "cover",
-            opacity: 0.42, // naik dari 0.28
+            opacity: 0.42,
           }}
         />
       ) : null}
 
-      {/* overlay lebih transparan biar tidak terlalu gelap */}
+      {/* overlay */}
       <div
         style={{
           position: "absolute",
@@ -162,12 +193,12 @@ function buildOgJsx({
           position: "relative",
           width: "100%",
           height: "100%",
-          padding: "20px 24px",
+          padding: "18px 22px",
           alignItems: "center",
-          gap: 20,
+          gap: 18,
         }}
       >
-        {/* cover tajam kiri */}
+        {/* cover */}
         {hasCover ? (
           <div
             style={{
@@ -203,20 +234,20 @@ function buildOgJsx({
             minWidth: 0,
           }}
         >
-          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
             {/* brand */}
             <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
               <img
                 src={FAVICON_URL}
-                width={28}
-                height={28}
+                width={26}
+                height={26}
                 alt=""
-                style={{ width: 28, height: 28, borderRadius: 7 }}
+                style={{ width: 26, height: 26, borderRadius: 6 }}
               />
               <div style={{ display: "flex", flexDirection: "column", gap: 1 }}>
                 <span
                   style={{
-                    fontSize: 13,
+                    fontSize: 12,
                     fontWeight: 700,
                     letterSpacing: 0.7,
                     color: "#fb7185",
@@ -252,24 +283,24 @@ function buildOgJsx({
             {/* title */}
             <div
               style={{
-                fontSize: 22,
+                fontSize: 20,
                 fontWeight: 800,
                 lineHeight: 1.15,
                 color: "#fff",
-                maxHeight: 56,
+                maxHeight: 48,
                 overflow: "hidden",
               }}
             >
               {safeTitle}
             </div>
 
-            {/* description */}
+            {/* description - sekarang lebih tinggi (4-5 baris) */}
             <div
               style={{
-                fontSize: 13,
+                fontSize: 12.5,
                 lineHeight: 1.35,
-                color: "rgba(255,255,255,0.72)",
-                maxHeight: 40,
+                color: "rgba(255,255,255,0.75)",
+                maxHeight: 85, // cukup untuk ±4-5 baris
                 overflow: "hidden",
               }}
             >
@@ -277,17 +308,17 @@ function buildOgJsx({
             </div>
           </div>
 
+          {/* footer absurd */}
           <div
             style={{
               display: "flex",
               fontSize: 11,
-              color: "rgba(255,255,255,0.5)",
+              color: "rgba(255,255,255,0.55)",
               gap: 5,
+              fontStyle: "italic",
             }}
           >
-            <span>mikoroku.top</span>
-            <span>·</span>
-            <span>Manga, manhwa & more</span>
+            <span>{footerText}</span>
           </div>
         </div>
       </div>
