@@ -3,11 +3,10 @@ import type { NextRequest } from "next/server";
 
 export const runtime = "edge";
 
-// lebih kecil dari 1200×630 → hemat & tetap bagus di Discord/Twitter
-const OG_WIDTH = 800;
-const OG_HEIGHT = 420;
-const COVER_W = 200;
-const COVER_H = 300;
+const OG_WIDTH = 600;
+const OG_HEIGHT = 315;
+const COVER_W = 150;
+const COVER_H = 225;
 const MAX_COVER_BYTES = 400_000;
 const FAVICON_URL = "https://i.ibb.co/B5g000HF/apple-touch-icon.png";
 
@@ -112,7 +111,7 @@ function buildOgJsx({
         background: "linear-gradient(135deg, #0f1115 0%, #17141a 55%, #241018 100%)",
       }}
     >
-      {/* background cover (simulasi blur: besar + gelap) */}
+      {/* background cover (lebih terang) */}
       {hasCover ? (
         <img
           src={coverUrl!}
@@ -126,12 +125,12 @@ function buildOgJsx({
             width: "100%",
             height: "100%",
             objectFit: "cover",
-            opacity: 0.28,
+            opacity: 0.42, // naik dari 0.28
           }}
         />
       ) : null}
 
-      {/* overlay gelap */}
+      {/* overlay lebih transparan biar tidak terlalu gelap */}
       <div
         style={{
           position: "absolute",
@@ -140,7 +139,7 @@ function buildOgJsx({
           width: "100%",
           height: "100%",
           background:
-            "linear-gradient(90deg, rgba(10,10,14,0.92) 0%, rgba(10,10,14,0.75) 45%, rgba(10,10,14,0.55) 100%)",
+            "linear-gradient(90deg, rgba(10,10,14,0.78) 0%, rgba(10,10,14,0.55) 45%, rgba(10,10,14,0.38) 100%)",
         }}
       />
 
@@ -151,7 +150,7 @@ function buildOgJsx({
           left: 0,
           top: 0,
           bottom: 0,
-          width: 6,
+          width: 5,
           background: "linear-gradient(180deg, #e11d48 0%, #f59e0b 100%)",
         }}
       />
@@ -163,9 +162,9 @@ function buildOgJsx({
           position: "relative",
           width: "100%",
           height: "100%",
-          padding: "28px 32px",
+          padding: "20px 24px",
           alignItems: "center",
-          gap: 28,
+          gap: 20,
         }}
       >
         {/* cover tajam kiri */}
@@ -175,10 +174,10 @@ function buildOgJsx({
               display: "flex",
               width: COVER_W,
               height: COVER_H,
-              borderRadius: 14,
+              borderRadius: 12,
               overflow: "hidden",
               border: "1px solid rgba(255,255,255,0.2)",
-              boxShadow: "0 12px 32px rgba(0,0,0,0.55)",
+              boxShadow: "0 10px 24px rgba(0,0,0,0.5)",
               flexShrink: 0,
               background: "#1a1a20",
             }}
@@ -204,28 +203,28 @@ function buildOgJsx({
             minWidth: 0,
           }}
         >
-          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {/* brand */}
-            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
               <img
                 src={FAVICON_URL}
-                width={32}
-                height={32}
+                width={28}
+                height={28}
                 alt=""
-                style={{ width: 32, height: 32, borderRadius: 8 }}
+                style={{ width: 28, height: 28, borderRadius: 7 }}
               />
               <div style={{ display: "flex", flexDirection: "column", gap: 1 }}>
                 <span
                   style={{
-                    fontSize: 14,
+                    fontSize: 13,
                     fontWeight: 700,
-                    letterSpacing: 0.8,
+                    letterSpacing: 0.7,
                     color: "#fb7185",
                   }}
                 >
                   MIKOROKU
                 </span>
-                <span style={{ fontSize: 10, color: "rgba(255,255,255,0.5)" }}>
+                <span style={{ fontSize: 9, color: "rgba(255,255,255,0.55)" }}>
                   READ YOUR NEXT STORY
                 </span>
               </div>
@@ -235,15 +234,15 @@ function buildOgJsx({
             <div style={{ display: "flex" }}>
               <span
                 style={{
-                  fontSize: 11,
+                  fontSize: 10,
                   fontWeight: 600,
-                  letterSpacing: 0.5,
+                  letterSpacing: 0.4,
                   textTransform: "uppercase",
                   color: "#fda4af",
                   background: "rgba(225, 29, 72, 0.22)",
                   border: "1px solid rgba(251, 113, 133, 0.4)",
                   borderRadius: 999,
-                  padding: "4px 10px",
+                  padding: "3px 9px",
                 }}
               >
                 {label || "Manga Chapter"}
@@ -253,11 +252,11 @@ function buildOgJsx({
             {/* title */}
             <div
               style={{
-                fontSize: 28,
+                fontSize: 22,
                 fontWeight: 800,
                 lineHeight: 1.15,
                 color: "#fff",
-                maxHeight: 72,
+                maxHeight: 56,
                 overflow: "hidden",
               }}
             >
@@ -267,10 +266,10 @@ function buildOgJsx({
             {/* description */}
             <div
               style={{
-                fontSize: 15,
+                fontSize: 13,
                 lineHeight: 1.35,
-                color: "rgba(255,255,255,0.7)",
-                maxHeight: 48,
+                color: "rgba(255,255,255,0.72)",
+                maxHeight: 40,
                 overflow: "hidden",
               }}
             >
@@ -281,9 +280,9 @@ function buildOgJsx({
           <div
             style={{
               display: "flex",
-              fontSize: 12,
-              color: "rgba(255,255,255,0.45)",
-              gap: 6,
+              fontSize: 11,
+              color: "rgba(255,255,255,0.5)",
+              gap: 5,
             }}
           >
             <span>mikoroku.top</span>
