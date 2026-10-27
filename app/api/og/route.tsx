@@ -7,10 +7,8 @@ const OG_WIDTH = 1200;
 const OG_HEIGHT = 630;
 const COVER_W = 280;
 const COVER_H = 420;
-const MAX_COVER_BYTES = 280_000;
+const MAX_COVER_BYTES = 400_000;
 const FAVICON_URL = "https://i.ibb.co/B5g000HF/apple-touch-icon.png";
-
-// ---------- helpers ----------
 
 function arrayBufferToBase64(buffer: ArrayBuffer): string {
   const bytes = new Uint8Array(buffer);
@@ -24,11 +22,9 @@ function arrayBufferToBase64(buffer: ArrayBuffer): string {
 
 function shrinkBloggerUrl(url: string): string {
   if (!url.includes("blogger.googleusercontent.com")) return url;
-
   if (/\/s\d+(-[cwcwhh\d]+)?\//.test(url)) {
     return url.replace(/\/s\d+(-[cwcwhh\d]+)?\//, "/s300/");
   }
-
   const base = url.split(/[?=]/)[0].replace(/\/$/, "");
   return `${base}=s300`;
 }
@@ -58,7 +54,7 @@ async function toOgCoverDataUrl(
   for (const url of candidates) {
     try {
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 3000);
+      const timer = setTimeout(() => controller.abort(), 4000);
 
       const res = await fetch(url, {
         method: "GET",
@@ -88,7 +84,8 @@ async function toOgCoverDataUrl(
     }
   }
 
-  return null;
+  // fallback: biarkan ImageResponse fetch URL remote
+  return coverUrl;
 }
 
 function buildOgJsx({
@@ -124,7 +121,6 @@ function buildOgJsx({
         overflow: "hidden",
       }}
     >
-      {/* left accent bar */}
       <div
         style={{
           position: "absolute",
@@ -136,7 +132,6 @@ function buildOgJsx({
         }}
       />
 
-      {/* text column */}
       <div
         style={{
           display: "flex",
@@ -148,7 +143,6 @@ function buildOgJsx({
         }}
       >
         <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-          {/* brand */}
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             <img
               src={FAVICON_URL}
@@ -174,7 +168,6 @@ function buildOgJsx({
             </div>
           </div>
 
-          {/* badge */}
           <div style={{ display: "flex", alignItems: "center" }}>
             <span
               style={{
@@ -193,7 +186,6 @@ function buildOgJsx({
             </span>
           </div>
 
-          {/* title */}
           <div
             style={{
               fontSize: 42,
@@ -208,7 +200,6 @@ function buildOgJsx({
             {safeTitle}
           </div>
 
-          {/* description */}
           <div
             style={{
               fontSize: 22,
@@ -222,7 +213,6 @@ function buildOgJsx({
           </div>
         </div>
 
-        {/* footer */}
         <div
           style={{
             display: "flex",
@@ -238,7 +228,6 @@ function buildOgJsx({
         </div>
       </div>
 
-      {/* cover */}
       {hasCover ? (
         <div
           style={{
@@ -270,14 +259,9 @@ function buildOgJsx({
   );
 }
 
-// ---------- auth ----------
-
 function isAuthorized(request: NextRequest): boolean {
   const expected = process.env.OG_API_KEY;
-  if (!expected) {
-    // kalau belum di-set, tolak semua (lebih aman)
-    return false;
-  }
+  if (!expected) return false;
 
   const headerKey = request.headers.get("x-og-key");
   if (headerKey && headerKey === expected) return true;
@@ -287,8 +271,6 @@ function isAuthorized(request: NextRequest): boolean {
 
   return false;
 }
-
-// ---------- route ----------
 
 export async function GET(request: NextRequest) {
   if (!isAuthorized(request)) {
@@ -302,14 +284,13 @@ export async function GET(request: NextRequest) {
   const label = searchParams.get("label") || "Manga";
   const coverParam = searchParams.get("cover");
 
-  // fetch & convert cover → data URL (agar edge runtime tidak fetch remote di render)
   let coverUrl: string | null = null;
   if (coverParam) {
     coverUrl = await toOgCoverDataUrl(coverParam);
   }
 
   try {
-    const response = new ImageResponse(
+    return new ImageResponse(
       buildOgJsx({ title, description, label, coverUrl }),
       {
         width: OG_WIDTH,
@@ -321,11 +302,8 @@ export async function GET(request: NextRequest) {
         },
       },
     );
-    return response;
   } catch (error) {
     console.error("[OG] render failed", error);
-
-    // fallback tanpa cover
     try {
       return new ImageResponse(
         buildOgJsx({ title, description, label, coverUrl: null }),
@@ -345,7 +323,6 @@ export async function GET(request: NextRequest) {
   }
 }
 
-// optional: allow OPTIONS for CORS preflight
 export async function OPTIONS() {
   return new Response(null, {
     status: 204,
