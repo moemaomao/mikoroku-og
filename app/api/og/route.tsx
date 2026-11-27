@@ -294,13 +294,13 @@ function buildOgJsx({
               {safeTitle}
             </div>
 
-            {/* description - sekarang lebih tinggi (4-5 baris) */}
+            {/* description*/}
             <div
               style={{
                 fontSize: 12.5,
                 lineHeight: 1.35,
                 color: "rgba(255,255,255,0.75)",
-                maxHeight: 85, // cukup untuk ±4-5 baris
+                maxHeight: 100,
                 overflow: "hidden",
               }}
             >
@@ -312,10 +312,11 @@ function buildOgJsx({
           <div
             style={{
               display: "flex",
-              fontSize: 11,
-              color: "rgba(255,255,255,0.55)",
+              fontSize: 14,
+              color: "rgba(255,255,255,0.7)",
               gap: 5,
               fontStyle: "italic",
+              fontWeight: 500,
             }}
           >
             <span>{footerText}</span>
