@@ -62,16 +62,24 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({}, { headers });
   }
 
-  const keys = slugs.flatMap((slug) => [`views:${slug}`, `bookmarks:${slug}`]);
+  const keys = slugs.flatMap((slug) => [
+    `views:${slug}`,
+    `bookmarks:${slug}`,
+    `notifies:${slug}`,
+  ]);
   const values = await redis.mget<(number | null)[]>(...keys);
 
-  const result: Record<string, { views: number; bookmarks: number }> = {};
+  const result: Record<
+    string,
+    { views: number; bookmarks: number; notifies: number }
+  > = {};
 
   slugs.forEach((slug, i) => {
-    const base = i * 2;
+    const base = i * 3;
     result[slug] = {
       views: Number(values[base] ?? 0),
       bookmarks: Number(values[base + 1] ?? 0),
+      notifies: Number(values[base + 2] ?? 0),
     };
   });
 
